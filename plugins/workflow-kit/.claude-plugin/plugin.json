@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "workflow-kit",
+  "description": "設計 → 実装 → レビュー → 説明を決まった手順で通すワークフロー skill 群",
+  "author": {
+    "name": "RY_2718",
+    "url": "https://github.com/RY-2718"
+  },
+  "repository": "https://github.com/RY-2718/claude-code-plugins"
+}

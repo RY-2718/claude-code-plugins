@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "ry2718-plugins",
+  "description": "個人用の Claude Code plugin 置き場",
+  "owner": {
+    "name": "RY_2718",
+    "url": "https://github.com/RY-2718"
+  },
+  "plugins": [
+    {
+      "name": "workflow-kit",
+      "description": "設計 → 実装 → レビュー → 説明を決まった手順で通すワークフロー skill 群",
+      "author": {
+        "name": "RY_2718",
+        "url": "https://github.com/RY-2718"
+      },
+      "repository": "https://github.com/RY-2718/claude-code-plugins",
+      "source": "./plugins/workflow-kit",
+      "category": "productivity"
+    }
+  ]
+}
