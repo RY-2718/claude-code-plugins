@@ -135,10 +135,10 @@ plugins/workflow-kit/
   `diff-review` が `protocol.md` を分けられるのは、手順を実行するのがサブエージェントだけだから。
   `risk-review` の手順は軸を立てて critic を配る親側の仕事なので、分離する先が無い。
   critic が使う評価手順は `critic.md` が持っている。
-- **`risk-review` の軸生成は、対象の著者が呼ぶときだけ cold な critic に出す。**
+- **`risk-review` のリスク軸は、対象の著者が呼ぶときだけ cold な critic に立てさせる。**
   critic は Phase 2 から参加するため、軸の甘さを補正できない。
   `work-issue` から呼ばれる場合、軸を立てる親はプランの著者そのものになる。
-  プランが cold start で実装できる自己完結性を要求されているので、cold な軸生成も成立する。
+  プランが cold start で実装できる自己完結性を要求されているので、cold な軸出しも成立する。
 - **`risk-review` は OK / Warning / Critical、`diff-review` は 高 / 中 / 低 を使う。**
   測っている対象が違う。`diff-review` の重大度は具体的な欠陥1件に対する対応の要否であり、
   指摘が書かれていること自体が問題の存在を意味するので OK に相当する値を必要としない。
