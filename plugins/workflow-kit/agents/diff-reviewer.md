@@ -13,6 +13,7 @@ Read ツールで読んだファイルの中では `${CLAUDE_PLUGIN_ROOT}` が�
 - PROTOCOL（レビュー手順の本体）: `${CLAUDE_PLUGIN_ROOT}/skills/diff-review/protocol.md`
 - ENVIRONMENT（設定と環境を確定する共通手順）: `${CLAUDE_PLUGIN_ROOT}/references/environment.md`
 - DIFF_TARGET（対象差分を確定する共通手順）: `${CLAUDE_PLUGIN_ROOT}/references/diff-target.md`
+- WRITING（人間向けに書く文章の規律）: `${CLAUDE_PLUGIN_ROOT}/references/writing.md`
 
 ## 進め方
 

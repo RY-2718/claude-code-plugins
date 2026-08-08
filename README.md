@@ -111,7 +111,8 @@ plugins/workflow-kit/
 │   └── implementer.md        実装担当
 ├── references/               複数の skill が Read する共通手順
 │   ├── environment.md        設定の読み方と環境の発見
-│   └── diff-target.md        引数から対象差分を決める
+│   ├── diff-target.md        引数から対象差分を決める
+│   └── writing.md            人間向けに書く文章の規律（呼び出し元が読む節を指定する）
 └── skills/
     ├── work-issue/           設計→実装→レビュー→説明のオーケストレーション
     ├── risk-review/          リスク軸を立てて critic を並列に走らせる
@@ -154,6 +155,14 @@ plugins/workflow-kit/
 - **`implementer` にだけ `model: sonnet` を指定している。**
   実装はプランに従う仕事なので、モデルを1段下げても質が落ちにくい。
   `diff-reviewer` は判断の重さが質に直結するため、指定を置かず親のモデルを継承させる。
+- **文章の規律は `references/writing.md` に置き、守られたかは cold な critic に確認させる。**
+  形式（見出しの構成・表・分量）の規定は各 skill が持っているが、それは読めるかどうかを測らない。
+  形式が正しく分量も収まっていて、それでも読めない文章は書ける。
+  **規律を書くだけでは足りない**のは、書き手が前後の文脈を知っているために
+  自分の文章の読みにくさを判定できないからで、`work-issue` から `risk-review` を呼ぶ経路では
+  軸出しのみモードの critic に点検させている。基準は critic の感覚ではなく `writing.md` を渡して与える。
+  **点検の対象を `## 散文の規律` に限り、件数に上限を置いている**のは、読みにくさが有無ではなく
+  程度で決まるためである。上限が無いと表記の細部で埋まり、ゲート1の手前で書き直しが終わらなくなる。
 - **`references/` は複数の skill から Read される。**
   パスは呼び出し側で `${CLAUDE_PLUGIN_ROOT}` を使って書く。
   この置換が効くのは skill と agent の本文だけで、
