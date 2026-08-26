@@ -42,6 +42,7 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 | `/workflow-kit:diff-review`     | 差分をレビューし、指摘をファイルに書き出す             |
 | `/workflow-kit:explain-changes` | 変更が何で、どこから読み、どこに注意すべきかを説明する |
 | `/workflow-kit:grill-me`        | 設計を詰めるために徹底的に質問する                     |
+| `/workflow-kit:writing`         | 日本語で文章を書く・直すときの規律を読み込む           |
 | `/workflow-kit:setup`           | 設定ファイルを作る / 更新する                          |
 
 同名の skill が他に無ければ `/setup` のように名前空間を省いても呼べるが、
@@ -49,6 +50,9 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 
 `work-issue` は他の4つを呼ぶ。単体でも使えるが、`grill-me` 以外は
 `work-issue` から呼ばれることを前提に役割分担している。
+
+`writing` はこの系列から外れている。`work-issue` 配下の skill は規律を自分で読むので、
+`writing` を呼ばない。この skill が要るのは、ワークフローの外で日本語を書く場面である。
 
 #### レビュー系 skill の使い分け
 
@@ -121,6 +125,7 @@ plugins/workflow-kit/
     ├── diff-review/          差分レビュー（SKILL.md はランチャー、protocol.md が手順本体）
     ├── explain-changes/      変更の説明（diff-review と同じ分け方）
     ├── grill-me/             設計を詰めるための問答
+    ├── writing/              文章の規律を読み込む入口（実体は references/writing.md）
     └── setup/                プロジェクトごとの設定を作る
 ```
 

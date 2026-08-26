@@ -80,6 +80,23 @@
   Read ツールで読んだファイルの中では展開されない。
   そのため `protocol.md` は自分でパスを持たず、`diff-reviewer.md` が持つ名前を参照している。
 
+- **`writing` skill は規律を持たず、読む節を決めるだけにしている。**
+  規律の実体を `references/writing.md` に置いたまま、`work-issue` の系列の外からも呼べる入口を作るための
+  skill である。**規律の本文をこちらへコピーしない。**コピーすると、同じ規律が2箇所に分かれて片方だけが更新される。
+  `work-issue` 配下の skill と agent がこの skill を経由しないのも同じ理由で、
+  それらは自分の出力形式の規定の一部として `writing.md` を直接 Read する。
+  経由させると、規律を読む経路が呼び出し元ごとに変わってしまう。
+- **文章の規律を独立した plugin に切り出していない。**
+  plugin をまたいだファイル参照はできない。`${CLAUDE_PLUGIN_ROOT}` は自分の plugin 内しか指せないので、
+  切り出すと `writing.md` の実体が2つに割れる。
+  `work-issue` の系列が同じ規律を読む以上、実体を1つに保つほうを優先している。
+- **文章の規律をグローバルの `CLAUDE.md` ではなく plugin に置いている。**
+  `~/.claude/CLAUDE.md` は dev container に持ち込めない。
+  公式の dev container 構成は名前付き volume を `~/.claude` に当てるだけで、
+  ホストの `~/.claude` を bind mount しないためである。
+  plugin であれば `.claude/settings.json` の `extraKnownMarketplaces` と `enabledPlugins` に書ける。
+  **配布経路がリポジトリそのものになるので、コンテナの入れ子が何段になっても同じように届く。**
+
 - **`writing.md` の `## 散文の規律` は、kit 自身の本文にも適用する。**
   `writing.md` は skill が出力する文章の規律として書かれているが、
   ここに置いた skill・agent・reference の本文も同じ規律の下に置く。
