@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 ## Environment and Paths (use verbatim)
 
-`${CLAUDE_PLUGIN_ROOT}` を実際のパスに置き換えるのは、skill やエージェント定義の本文を読み込むフレームワーク側である。Read ツールで読んだファイルの中に同じ文字列があっても置き換えられず、書かれたままの形で届く。そのため **Read で読ませるファイルにはパスを書かず、この定義に集める。**下に並べた名前（PROTOCOL、ENVIRONMENT など）が、それらのファイルから参照される。名前が出てきたら、対応するパスを Read すればよい。
+`${CLAUDE_PLUGIN_ROOT}` を実際のパスに置き換えるのは、skill やエージェント定義の本文を読み込むフレームワーク側である。Read ツールで読んだファイルの中に同じ文字列があっても置き換えられず、書かれたままの形で届く。そのため **Read で読ませるファイルにはパスを書かず、この定義に集める**。下に並べた名前（PROTOCOL、ENVIRONMENT など）が、それらのファイルから参照される。名前が出てきたら、対応するパスを Read すればよい。
 
 - PROTOCOL（レビュー手順の本体）: `${CLAUDE_PLUGIN_ROOT}/skills/diff-review/protocol.md`
 - ENVIRONMENT（設定と環境を確定する共通手順）: `${CLAUDE_PLUGIN_ROOT}/references/environment.md`
