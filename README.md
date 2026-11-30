@@ -118,7 +118,8 @@ plugins/workflow-kit/
 ├── references/               複数の skill が Read する共通手順
 │   ├── environment.md        設定の読み方と環境の発見
 │   ├── diff-target.md        引数から対象差分を決める
-│   └── writing.md            人間向けに書く文章の規律（呼び出し元が読む節を指定する）
+│   ├── writing.md            人間向けに書く文章の規律（呼び出し元が読む節を指定する）
+│   └── naming.md             識別子の名前の規律（writing skill と implementer が読む）
 └── skills/
     ├── work-issue/           設計→実装→レビュー→説明のオーケストレーション
     ├── risk-review/          リスク軸を立てて critic を並列に走らせる
