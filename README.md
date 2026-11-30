@@ -43,6 +43,9 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 | `/workflow-kit:explain-changes` | 変更が何で、どこから読み、どこに注意すべきかを説明する。説明はファイルにも書き、読みながらの質問の答えをそこへ書き足す。commit ごとにも説明できる（`--by-commit`） |
 | `/workflow-kit:grill-me`        | 設計を詰めるために徹底的に質問する                     |
 | `/workflow-kit:writing`         | 日本語で文章を書く・直すときの規律を読み込む           |
+| `/workflow-kit:fixup`           | 変更を commit に振り分けて fixup し、autosquash と下流ブランチの rebase まで行う |
+| `/workflow-kit:triage-comments` | 受けたレビューコメントを実コードと照らし合わせて仕分け、返信文案を出す |
+| `/workflow-kit:handoff`         | 現状と残タスクを引き継ぎファイルに書き、次のセッションに渡す |
 | `/workflow-kit:setup`           | 設定ファイルを作る / 更新する                          |
 
 同名の skill が他に無ければ `/setup` のように名前空間を省いても呼べるが、
@@ -69,6 +72,9 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 `diff-review` は、引数の後ろに文章で重点を書ける（例：`/workflow-kit:diff-review develop サーバー側を厚く、フロントは致命的なものだけ`）。
 ユーザーが見送った指摘は出力先の見送り台帳（既定は `review-skipped.md`）に記録され、次の回からは挙がらない。
 プロジェクト全体で指摘しない種類のものは、config の `## 指摘しない前提` に書く。
+
+`fixup`、`triage-comments`、`handoff` の3つもこの系列から外れている。
+git の操作と作業の区切りを扱う skill で、いずれ別の plugin に分ける可能性がある。
 
 `writing` はこの系列から外れている。`work-issue` 配下の skill は規律を自分で読むので、
 `writing` を呼ばない。この skill が要るのは、ワークフローの外で日本語を書く場面である。
@@ -147,6 +153,9 @@ plugins/workflow-kit/
     ├── explain-changes/      変更の説明（diff-review と同じ分け方）
     ├── grill-me/             設計を詰めるための問答
     ├── writing/              文章の規律を読み込む入口（実体は references/writing.md）
+    ├── fixup/                変更の振り分け・fixup・autosquash・下流ブランチの rebase（rebase.md は頼まれたときだけ読む）
+    ├── triage-comments/      受けたレビューコメントの仕分けと返信文案
+    ├── handoff/              引き継ぎファイルを書く
     └── setup/                プロジェクトごとの設定を作る
 ```
 
