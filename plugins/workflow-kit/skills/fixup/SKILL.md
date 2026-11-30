@@ -1,6 +1,6 @@
 ---
 name: fixup
-description: 未コミットの変更を「どの既存 commit に fixup するか／新しい commit にするか」の表にして承認を取り、git commit --fixup で commit する。指示があれば autosquash し、積み上げたブランチの下流も rebase する。「fixup して」「この変更をコミットに振り分けて」「autosquash して」「下のブランチも rebase して」「コミットを整理して」と言われたときに使う。
+description: 未コミットの変更を「どの既存 commit に fixup するか／新しい commit にするか」の表にして承認を取り、git commit --fixup で commit する。指示があれば autosquash し、積み上げたブランチの下流も rebase する。「fixup して」「この変更をコミットに振り分けて」「autosquash して」「下のブランチも rebase して」と言われたときに使う。commit メッセージの書き直しや並べ替えだけの依頼には使わない。
 ---
 
 # fixup
@@ -17,8 +17,8 @@ description: 未コミットの変更を「どの既存 commit に fixup する�
 
 | ゲート | 操作 |
 | --- | --- |
-| 🔴 禁止 | push と force push。remote に出ている commit の書き換え（ユーザーが番号を挙げて明示的に含めた場合を除く） |
-| 🟡 都度承認 | commit の作成（fixup も新しい commit も）、autosquash、下流ブランチの rebase、判断がつかないコンフリクトの解き方、バックアップブランチの削除、`git rebase --abort` や `git reset --hard` で作業を戻す操作 |
+| 🔴 禁止 | push と force push |
+| 🟡 都度承認 | push 済みの commit の書き換え（ユーザーが commit を挙げて明示的に含めたときと、下流ブランチの rebase で該当するブランチを示して承認を得たときだけ。それ以外は対象外にする）、commit の作成（fixup も新しい commit も）、autosquash、下流ブランチの rebase、判断がつかないコンフリクトの解き方、バックアップブランチの削除、`git rebase --abort` や `git reset --hard` で作業を戻す操作 |
 | 🟢 事後確認 | git の状態を読む、振り分けの表を作る、バックアップブランチを作る、一時ディレクトリにパッチを書く、設定に書かれた自動生成ファイルの作り直し |
 
 承認は段ごとに取る。表の承認は fixup の承認であって、autosquash や rebase の承認を兼ねない。ただしユーザーが最初に「autosquash して下流も rebase して」のように範囲を指定していれば、その範囲は表の承認で進めてよい。
@@ -97,9 +97,12 @@ git branch backup/fixup/<branch>/<YYYYmmdd-HHMMSS> <branch>
 review-mark が有効なときは、ステージ済みの変更がユーザーの「読んだ」印でもある。行き先ごとに入れ直すために index を空にするので、先に印を控える。
 
 1. `git diff --cached --binary > <一時ディレクトリ>/staged.patch` で、ステージ済みの変更をリポジトリの外に保存する
-2. `git reset -q` で index だけを HEAD に戻す。作業ツリーは変えない
-3. 下の手順のパッチは、`git diff` ではなく保存した `staged.patch` から作る
-4. 途中で失敗して止まるときは、まだ commit していない分を `git apply --cached` で index に戻し、印が消えていないことを確かめてから報告する
+2. `git diff --name-only --diff-filter=A > <一時ディレクトリ>/ita.txt` で、`git add -N` で登録されている新しいファイル（intent-to-add）を控える。review-mark の hook が、Claude の作った新しいファイルをこの形で登録している
+3. `git reset -q` で index だけを HEAD に戻す。作業ツリーは変えない。intent-to-add の登録もここで外れ、そのファイルは追跡外に戻る
+4. 下の手順のパッチは、`git diff` ではなく保存した `staged.patch` から作る
+5. 途中で失敗して止まるときは、まだ commit していない分を `git apply --cached` で index に戻し、印が消えていないことを確かめてから報告する
+
+intent-to-add の登録は、全部の行き先を終えた後（途中で止まるときはその時点）で戻す。`ita.txt` のファイルのうち、まだ追跡外のものを `git add -N` で登録し直す。戻さないと新しいファイルが `git diff` に出なくなり、ユーザーが読み落とすうえ、下の「`git diff` に残っているのが対象外の hunk だけ」の確認もすり抜ける。
 
 各行き先について、次を行う。
 
@@ -109,7 +112,7 @@ review-mark が有効なときは、ステージ済みの変更がユーザー�
 4. fixup なら `git commit --fixup=<hash>`、新しい commit なら承認されたメッセージで `git commit`
 5. 次の行き先に進む
 
-全部終えたら、`git diff` に残っているのが「対象外」の hunk だけであることを確かめる。
+全部終えたら、review-mark が有効なら intent-to-add の登録を戻してから、`git diff` に残っているのが「対象外」の hunk だけであることを確かめる。
 
 ### 6〜7. autosquash と下流ブランチの rebase（指示があるときだけ）
 

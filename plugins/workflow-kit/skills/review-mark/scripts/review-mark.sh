@@ -10,13 +10,12 @@
 # hook から呼ぶもの（stdin に hook の JSON を受け取る）:
 #   session-start   運用のルールを Claude の文脈に出す
 #   turn-start      ユーザーがプロンプトを送った時点で未ステージの変更があるファイルを記録する
-#   pre-edit        記録したファイルを、確認を取らずに編集しようとしたら止める
+#   pre-edit        記録したファイルを編集しようとしたら、変更が混ざることを Claude に伝える（止めはしない）
 #   post-write      Claude が新しく作ったファイルを git add -N で差分に出す
 #   turn-end        作業ツリーのスナップショットを取る
 #
 # 手で呼ぶもの:
-#   ack <path>...   このターンで、そのファイルの確認を済ませたことにする（編集を止めなくなる）
-#   stage <path>... ユーザーの承認を受けて、そのファイルの未ステージの変更をステージし、ack する
+#   stage <path>... ユーザーの承認を受けて、そのファイルの未ステージの変更をステージする
 #   status          読んだ変更（ステージ済み）と読んでいない変更（未ステージ）をファイルごとに出す
 #   turns           保存してあるスナップショットの一覧
 #   show [N] [-- path...]   N ターン前の区間の差分（既定は直前のターン）
@@ -27,6 +26,8 @@
 set -uo pipefail
 
 REF=refs/worktree/review-mark
+# Claude に案内するときのスクリプトのパス。Bash ツールの環境には CLAUDE_PLUGIN_ROOT が無いので、絶対パスで渡す
+SCRIPT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
 CONFIG=.claude/workflow-kit/config/review-mark.md
 
 cmd=${1:-status}
@@ -56,7 +57,7 @@ esac
 state_dir=$(git rev-parse --git-path review-mark)
 mkdir -p "$state_dir"
 pending="$state_dir/pending" # ターンの始めに未ステージだったファイル
-acked="$state_dir/acked"     # このターンで確認を済ませたファイル
+warned="$state_dir/warned"   # このターンで既に注意を出したファイル
 
 relpath() {
 	# パスをリポジトリルートからの相対パスにする。symlink を辿った実パスで比べる
@@ -124,20 +125,23 @@ parse_n_and_paths() {
 
 case "$cmd" in
 session-start)
-	cat <<'EOF'
+	sed "s|@SCRIPT@|$SCRIPT|g" <<'EOF'
 [workflow-kit:review-mark] このリポジトリでは、ユーザーは読んだ変更をステージして印を付けている。未ステージの差分が、ユーザーがまだ読んでいない変更である。
 - index を変えない。`git add`、`git restore --staged`、`git reset`、`git stash` を自分の判断で使わない。例外は次の3つだけ
-  - ユーザーが承認したファイルを `review-mark.sh stage` でステージする
+  - ユーザーが承認したファイルを `bash @SCRIPT@ stage <path>` でステージする
   - commit を頼まれて、ステージ済みの変更を commit する
   - フォーマッターで整形したファイルのうち、整形する前に未ステージの変更が無かったものをステージし直す（整形だけの変更は読む必要が無いため）
-- ファイルの編集は Edit / Write を使う。sed -i や heredoc での上書きは、確認の仕組みを通らない
-- 編集が「未ステージの変更があります」で止められたら、そのファイルの未ステージの変更をステージしてから直すかをユーザーに聞く。ステージするなら `review-mark.sh stage <path>`、しないなら `review-mark.sh ack <path>` を実行してから編集し直す
-- スクリプトのパスは ${CLAUDE_PLUGIN_ROOT}/skills/review-mark/scripts/review-mark.sh。差分の見方は workflow-kit:review-mark skill を読む
+- ファイルの編集は Edit / Write を使う。sed -i や heredoc での上書きは hook を通らない
+- 前のターンからの未ステージの変更があるファイルを編集すると、hook が注意を出す。そのときは応答の中で、そのファイルでは未読の変更と今回の変更が混ざったことをユーザーに伝える
+- スクリプトのパスは @SCRIPT@。差分の見方は workflow-kit:review-mark skill を読む
 EOF
+	if ! command -v jq >/dev/null 2>&1; then
+		echo "- 注意: jq が見つからないため、編集時の注意と新規ファイルの git add -N が動かない。ユーザーに jq のインストールを勧める"
+	fi
 	;;
 turn-start)
 	git diff --name-only >"$pending" 2>/dev/null
-	: >"$acked"
+	: >"$warned"
 	;;
 pre-edit)
 	file=$(printf '%s' "$hook_input" | jq -r '.tool_input.file_path // .tool_input.notebook_path // empty')
@@ -145,11 +149,12 @@ pre-edit)
 	rel=$(relpath "$file")
 	[ -f "$pending" ] || exit 0
 	grep -qxF -- "$rel" "$pending" || exit 0
-	[ -f "$acked" ] && grep -qxF -- "$rel" "$acked" && exit 0
-	# ターンの始めにあった未ステージの変更が、もう無くなっていれば止めない
+	[ -f "$warned" ] && grep -qxF -- "$rel" "$warned" && exit 0
+	# ターンの始めにあった未ステージの変更が、もう無くなっていれば何も言わない
 	git diff --quiet -- "$rel" 2>/dev/null && exit 0
-	reason="${rel} には、このターンより前からの未ステージの変更がある（ユーザーがまだステージしていない）。このまま編集すると、ユーザーが読んだかどうか分からない変更と、これからの変更が混ざる。ユーザーに「${rel} の未ステージの変更を、読んだものとしてステージしてから直しますか？」と聞くこと。ステージするなら review-mark.sh stage ${rel}、しないなら review-mark.sh ack ${rel} を実行してから編集し直す。サブエージェントとして動いている場合はユーザーに聞けないので、編集せずに親へこの状況を報告する。"
-	jq -n --arg r "$reason" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
+	echo "$rel" >>"$warned"
+	msg="[workflow-kit:review-mark] ${rel} には、このターンより前からの未ステージの変更がある（ユーザーがまだステージしていない）。この編集は、その未読の変更と同じ未ステージの差分に混ざる。応答の中で、${rel} では前のターンからの未読の変更と今回の変更が混ざったことをユーザーに伝える。今回のターンの変更だけは、応答の後に bash ${SCRIPT} show で見られる。サブエージェントとして動いている場合は、最終報告にこのことを書く。"
+	jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $m}}'
 	;;
 post-write)
 	file=$(printf '%s' "$hook_input" | jq -r '.tool_input.file_path // empty')
@@ -169,16 +174,11 @@ turn-end)
 	fi
 	exit 0
 	;;
-ack)
-	for f in "$@"; do echo "$(relpath "$f")" >>"$acked"; done
-	echo "acked: $*"
-	;;
 stage)
 	[ $# -eq 0 ] && { echo "stage するファイルを指定する" >&2; exit 2; }
 	rels=()
 	for f in "$@"; do rels+=("$(relpath "$f")"); done
 	git add -- "${rels[@]}" || exit 1
-	for r in "${rels[@]}"; do echo "$r" >>"$acked"; done
 	echo "staged: ${rels[*]}"
 	;;
 status)
@@ -224,7 +224,7 @@ show | stat | difftool)
 	;;
 clean)
 	git update-ref -d "$REF" 2>/dev/null
-	rm -f "$pending" "$acked"
+	rm -f "$pending" "$warned"
 	echo "deleted $REF and turn state"
 	;;
 *)
