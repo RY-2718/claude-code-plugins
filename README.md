@@ -127,7 +127,7 @@ plugins/workflow-kit/
 │   └── self-check.md         渡す前の自己点検の項目（work-issue が使い、diff-review もテストの節を読む）
 └── skills/
     ├── work-issue/           設計→実装→レビュー→説明のオーケストレーション
-    ├── risk-review/          リスク軸を立てて critic を並列に走らせる
+    ├── risk-review/          リスク軸を立てて critic を並列に走らせる（著者が呼ぶときだけ author.md を読む）
     ├── diff-review/          差分レビュー（SKILL.md はランチャー、protocol.md が手順本体、background.md・skip-ledger.md は場面ごとに親が読む）
     ├── explain-changes/      変更の説明（diff-review と同じ分け方）
     ├── grill-me/             設計を詰めるための問答
