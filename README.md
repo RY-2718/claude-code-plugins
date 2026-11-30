@@ -46,6 +46,7 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 | `/workflow-kit:fixup`           | 変更を commit に振り分けて fixup し、autosquash と下流ブランチの rebase まで行う |
 | `/workflow-kit:triage-comments` | 受けたレビューコメントを実コードと照らし合わせて仕分け、返信文案を出す |
 | `/workflow-kit:handoff`         | 現状と残タスクを引き継ぎファイルに書き、次のセッションに渡す |
+| `/workflow-kit:review-mark`     | 読んだ変更をステージする運用を支える。前のターンの差分を見せ、差分ツールで開くコマンドを出す |
 | `/workflow-kit:setup`           | 設定ファイルを作る / 更新する                          |
 
 同名の skill が他に無ければ `/setup` のように名前空間を省いても呼べるが、
@@ -73,8 +74,13 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 ユーザーが見送った指摘は出力先の見送り台帳（既定は `review-skipped.md`）に記録され、次の回からは挙がらない。
 プロジェクト全体で指摘しない種類のものは、config の `## 指摘しない前提` に書く。
 
-`fixup`、`triage-comments`、`handoff` の3つもこの系列から外れている。
+`fixup`、`triage-comments`、`handoff`、`review-mark` の4つもこの系列から外れている。
 git の操作と作業の区切りを扱う skill で、いずれ別の plugin に分ける可能性がある。
+
+`review-mark` は、読んだ変更をステージして印を付ける運用のための skill と hook である。
+リポジトリに `.claude/workflow-kit/config/review-mark.md`（空でよい）を置いたときだけ hook が動く。
+有効にすると、Claude は index を変えなくなる。前のターンまでの未ステージの変更があるファイルを編集する前には、ステージしてから直すかを聞くようになる。
+`fixup` も、ステージ済みの変更だけを読んだものとして扱う。
 
 `writing` はこの系列から外れている。`work-issue` 配下の skill は規律を自分で読むので、
 `writing` を呼ばない。この skill が要るのは、ワークフローの外で日本語を書く場面である。
@@ -135,6 +141,8 @@ plugins/workflow-kit/
 ├── .claude-plugin/
 │   └── plugin.json           マニフェスト
 ├── DESIGN.md                 なぜその形なのかの記録（実行時には読まれない）
+├── hooks/
+│   └── hooks.json            review-mark の hook（有効なリポジトリでだけ動く）
 ├── agents/
 │   ├── change-explainer.md   説明担当（親コンテキストを汚さないため隔離する）
 │   ├── critic.md             リスク軸ごとの評価担当（read-only、モデルは呼び出し側が選ぶ）
@@ -156,6 +164,7 @@ plugins/workflow-kit/
     ├── fixup/                変更の振り分け・fixup・autosquash・下流ブランチの rebase（rebase.md は頼まれたときだけ読む）
     ├── triage-comments/      受けたレビューコメントの仕分けと返信文案
     ├── handoff/              引き継ぎファイルを書く
+    ├── review-mark/          読んだ変更をステージする運用の支援（scripts/review-mark.sh）
     └── setup/                プロジェクトごとの設定を作る
 ```
 
