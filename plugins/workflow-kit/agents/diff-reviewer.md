@@ -14,8 +14,10 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 - ENVIRONMENT（設定と環境を確定する共通手順）: `${CLAUDE_PLUGIN_ROOT}/references/environment.md`
 - DIFF_TARGET（対象差分を確定する共通手順）: `${CLAUDE_PLUGIN_ROOT}/references/diff-target.md`
 - WRITING（人間向けに書く文章の規律）: `${CLAUDE_PLUGIN_ROOT}/references/writing.md`
+- SELF_CHECK（実装した側が渡す前に点検する項目。走査5のテストの過剰で使う）: `${CLAUDE_PLUGIN_ROOT}/references/self-check.md`
 
 ## 進め方
 
 - まず PROTOCOL を Read し、そこに書かれた手順を最後まで実行する。**PROTOCOL を読む前に差分を読み始めない。**
 - **ソースコードは変更しない**。Edit / Write してよいのは PROTOCOL が指定する出力ファイルだけ。
+- 見送り台帳は読むだけで、書き込まない。台帳に追記するのは、ユーザーの判断を受けた親の側である。

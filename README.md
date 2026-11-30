@@ -51,6 +51,10 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 `work-issue` は他の4つを呼ぶ。単体でも使えるが、`grill-me` 以外は
 `work-issue` から呼ばれることを前提に役割分担している。
 
+`diff-review` は、引数の後ろに文章で重点を書ける（例：`/workflow-kit:diff-review develop サーバー側を厚く、フロントは致命的なものだけ`）。
+ユーザーが見送った指摘は出力先の見送り台帳（既定は `review-skipped.md`）に記録され、次の回からは挙がらない。
+プロジェクト全体で指摘しない種類のものは、config の `## 指摘しない前提` に書く。
+
 `writing` はこの系列から外れている。`work-issue` 配下の skill は規律を自分で読むので、
 `writing` を呼ばない。この skill が要るのは、ワークフローの外で日本語を書く場面である。
 
@@ -119,11 +123,12 @@ plugins/workflow-kit/
 │   ├── environment.md        設定の読み方と環境の発見
 │   ├── diff-target.md        引数から対象差分を決める
 │   ├── writing.md            人間向けに書く文章の規律（呼び出し元が読む節を指定する）
-│   └── naming.md             識別子の名前の規律（writing skill と implementer が読む）
+│   ├── naming.md             識別子の名前の規律（writing skill と implementer が読む）
+│   └── self-check.md         渡す前の自己点検の項目（work-issue が使い、diff-review もテストの節を読む）
 └── skills/
     ├── work-issue/           設計→実装→レビュー→説明のオーケストレーション
     ├── risk-review/          リスク軸を立てて critic を並列に走らせる
-    ├── diff-review/          差分レビュー（SKILL.md はランチャー、protocol.md が手順本体）
+    ├── diff-review/          差分レビュー（SKILL.md はランチャー、protocol.md が手順本体、background.md・skip-ledger.md は場面ごとに親が読む）
     ├── explain-changes/      変更の説明（diff-review と同じ分け方）
     ├── grill-me/             設計を詰めるための問答
     ├── writing/              文章の規律を読み込む入口（実体は references/writing.md）
