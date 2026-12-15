@@ -12,7 +12,7 @@ description: 差分を実バグと保守性の観点でレビューし、指摘�
 ## 手順
 
 0. 設定ファイルを読む。
-   - まず `ls -1 .claude/workflow-kit/config/ 2>/dev/null || true` で、`diff-review.md` と `diff-review.local.md` のどちらがあるかを確かめる。**存在を確かめたファイルだけを Read する**。無いファイルを Read や grep に渡すとツールがエラーを返し、毎回の出力に余計なエラーが残る。
+   - `.claude/workflow-kit/config/` の `diff-review.md` と `diff-review.local.md` を、あれば Read する。
    - 読む見出しは `## レビュー担当` と `## 指摘しない前提` の2つ。どちらも無ければ未設定として扱う。
    - `## レビュー担当` が無ければ、レビュー担当は `workflow-kit:diff-reviewer` のみとする。ある場合、書かれているのは次のいずれかの意味になる。
      - `workflow-kit:diff-reviewer` のみ

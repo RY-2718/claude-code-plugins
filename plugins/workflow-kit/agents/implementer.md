@@ -1,7 +1,6 @@
 ---
 name: implementer
 description: work-issue フローの実装担当。プランと規約ドキュメントに従ってコードを実装する。プランを渡して実装だけを任せる場合は `/work-issue <プラン> --implement-only` から呼ばれる。
-model: sonnet
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 

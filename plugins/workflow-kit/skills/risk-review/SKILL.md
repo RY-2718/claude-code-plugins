@@ -15,8 +15,6 @@ description: プラン・設計判断・変更の影響範囲を、対象ごと�
 
 `Phase -1` と `Phase 0` は、走り出す前に確定させること。`Phase 1` から `Phase 3` がレビュー本体になる。
 
-`Phase 1` と `Phase 2` の番号は `critic` 側と対応する。critic の Phase 1 がリスク軸を立てる段階、Phase 2 が評価の段階であり、このスキルの Phase 1 で軸が決まり、Phase 2 で critic の Phase 2 が走る。`Phase 3` は統合なので、critic 側に対応する段階が無い。**番号を振り直すときは critic 側と揃える。**
-
 対象の著者かどうかで、Phase 1 の途中から読むファイルが変わる。どれも同じディレクトリにある。
 
 | 場面 | 読むファイル |
