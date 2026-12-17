@@ -45,7 +45,8 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 | `/workflow-kit:writing`         | 日本語で文章を書く・直すときの規律を読み込む           |
 | `/workflow-kit:fixup`           | 変更を commit に振り分けて fixup し、autosquash と下流ブランチの rebase まで行う |
 | `/workflow-kit:triage-comments` | 受けたレビューコメントを実コードと照らし合わせて仕分け、返信文案を出す |
-| `/workflow-kit:handoff`         | 現状と残タスクを引き継ぎファイルに書き、次のセッションに渡す |
+| `/workflow-kit:task-status`     | 作業の状態ファイル（`status.md`）を今の状態に書き直し、次のセッションに渡す1行を出す |
+| `/workflow-kit:archive`         | マージ済みの作業を片付ける。残す設定なら記録（`record.md`）を書いて archive 先に移し、残さない設定なら作業ディレクトリごと消す |
 | `/workflow-kit:review-mark`     | 読んだ変更をステージする運用を支える。前のターンの差分を見せ、差分ツールで開くコマンドを出す |
 | `/workflow-kit:setup`           | 設定ファイルを作る / 更新する                          |
 
@@ -66,7 +67,7 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 標準コースでは、プラン（決めたこと・決めていないこと・やらないこと・完成の定義）を承認すると、途中で止まらずに作り切る。
 渡す前に、テストの過剰・冗長なコメント・名前を自己点検で直す。プロジェクト固有の点検項目は config の `## 自己点検` に書ける。
 作り終えたら説明を見せ、その間に `diff-review` を裏で走らせる。説明を読みながら出した指摘と `diff-review` の指摘は、同じ一覧で ID を付けて扱う。
-指摘がプランの穴だった場合は、プランを直し、同じ穴の影響を受けた箇所を一覧にしてから直す。
+プランは承認した時点で凍結し、書き換えない。指摘がプランの穴だった場合は、決めたことを `history.md` に追記し、同じ穴の影響を受けた箇所を一覧にしてから直す。
 
 標準コースに入れるのは、作るものを数行で言えるようになってからでよい。方式の選択が割れているなら、`work-issue` が `grill-me` を呼ぶかを判断する。会話で決めたプランは `/work-issue <plan.md>` で渡せる。
 
@@ -74,8 +75,22 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 ユーザーが見送った指摘は出力先の見送り台帳（既定は `review-skipped.md`）に記録され、次の回からは挙がらない。
 プロジェクト全体で指摘しない種類のものは、config の `## 指摘しない前提` に書く。
 
-`fixup`、`triage-comments`、`handoff`、`review-mark` の4つもこの系列から外れている。
+`fixup`、`triage-comments`、`task-status`、`archive`、`review-mark` の5つもこの系列から外れている。
 git の操作と作業の区切りを扱う skill で、いずれ別の plugin に分ける可能性がある。
+
+#### 作業ディレクトリのファイル
+
+作業ごとに作業ディレクトリを1つ作り、プラン、状態ファイル、レビュー結果、説明などをそこに置く。
+置き場は `.claude/workflow-kit/config/common.md` の `## 作業ディレクトリ` で決める（無ければ `tmp/<タスク名>/`）。
+
+ファイルは種類ごとに寿命が決まっていて、マージの後に `archive` がその表に従って片付ける。表は `plugins/workflow-kit/references/task-files.md` にある。
+
+- 状態ファイル（`status.md`）は、ブランチが生きている間の状態と次にやることを持つ。状態が変わるたびに全体を書き直し、archive のときに消える。引き継ぎ専用のファイルは作らない
+- プランは承認した時点で凍結し、その後の判断は `history.md` に時系列で追記だけする
+- 終わった作業を残すかどうかは、`common.md` の `## archive 先` で決める。残すなら、後から読み返すための記録（`record.md`）を、archive のときに凍結したプラン・`history.md`・commit から書く。`record.md` は時系列ではなく、最終的な決定と棄却した案をまとめる
+- 説明ファイルや diff-review の結果のように差分から作り直せるものは、archive のときに消す
+
+`common.md` があるリポジトリでは、セッションの開始時（起動、再開、`/clear`、要約の後）に、今のブランチの状態ファイルを hook が Claude に渡す。
 
 `review-mark` は、読んだ変更をステージして印を付ける運用のための skill と hook である。
 リポジトリに `.claude/workflow-kit/config/review-mark.md`（空でよい）を置いたときだけ hook が動く。
@@ -142,17 +157,19 @@ plugins/workflow-kit/
 │   └── plugin.json           マニフェスト
 ├── DESIGN.md                 なぜその形なのかの記録（実行時には読まれない）
 ├── hooks/
-│   └── hooks.json            review-mark の hook（有効なリポジトリでだけ動く）
+│   └── hooks.json            review-mark と task-status の hook（有効なリポジトリでだけ動く）
 ├── agents/
 │   ├── change-explainer.md   説明担当（親コンテキストを汚さないため隔離する）
 │   ├── critic.md             リスク軸ごとの評価担当（read-only、モデルは呼び出し側が選ぶ）
 │   ├── diff-reviewer.md      レビュー担当（親コンテキストを汚さないため隔離する）
-│   └── implementer.md        実装担当
+│   ├── implementer.md        実装担当
+│   └── record-writer.md      archive のときに記録を書く担当
 ├── references/               複数の skill が Read する共通手順
 │   ├── environment.md        設定の読み方と環境の発見
 │   ├── diff-target.md        引数から対象差分を決める
 │   ├── writing.md            人間向けに書く文章の規律（呼び出し元が読む節を指定する）
 │   ├── naming.md             識別子の名前の規律（writing skill と implementer が読む）
+│   ├── task-files.md         作業ディレクトリのファイルの種類と寿命
 │   └── self-check.md         渡す前の自己点検の項目（work-issue が使い、diff-review もテストの節を読む）
 └── skills/
     ├── work-issue/           設計→実装→レビュー→説明のオーケストレーション（SKILL.md は入口とコースの判定、手順は course-*.md・plan.md・procedures.md）
@@ -163,7 +180,8 @@ plugins/workflow-kit/
     ├── writing/              文章の規律を読み込む入口（実体は references/writing.md）
     ├── fixup/                変更の振り分け・fixup・autosquash・下流ブランチの rebase（rebase.md は頼まれたときだけ読む）
     ├── triage-comments/      受けたレビューコメントの仕分けと返信文案
-    ├── handoff/              引き継ぎファイルを書く
+    ├── task-status/          状態ファイルを書き直す（scripts/session-start.sh が開始時に状態ファイルを渡す）
+    ├── archive/              マージ済みの作業の記録を書いて片付ける
     ├── review-mark/          読んだ変更をステージする運用の支援（scripts/review-mark.sh）
     └── setup/                プロジェクトごとの設定を作る
 ```
