@@ -40,7 +40,7 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 | `/workflow-kit:work-issue`      | 作業対象を1つ選び、プラン → 実装 → 自己点検 → 説明とレビュー → コミットを通す。既定は標準コースで、小さい変更は軽量コース、設計を重く詰めるなら `--full`。プランのファイルから始めることと、実装だけを頼むこと（`--implement-only`）もできる |
 | `/workflow-kit:risk-review`     | 対象ごとに立てたリスク軸で、プランや差分を並列レビューする |
 | `/workflow-kit:diff-review`     | 差分をレビューし、指摘をファイルに書き出す             |
-| `/workflow-kit:explain-changes` | 変更が何で、どこから読み、どこに注意すべきかを説明する。説明はファイルにも書き、読みながらの質問の答えをそこへ書き足す。commit ごとにも説明できる（`--by-commit`） |
+| `/workflow-kit:explain-changes` | どのファイルで何がなぜ変わったかを、読む順に並べた表で説明する。説明はファイルにも書き、読みながらの質問の答えをそこへ書き足す。commit ごとにも説明できる（`--by-commit`） |
 | `/workflow-kit:grill-me`        | 設計を詰めるために徹底的に質問する                     |
 | `/workflow-kit:writing`         | 日本語で文章を書く・直すときの規律を読み込む           |
 | `/workflow-kit:fixup`           | 変更を commit に振り分けて fixup し、autosquash と下流ブランチの rebase まで行う |

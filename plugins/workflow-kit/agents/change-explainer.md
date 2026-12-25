@@ -1,6 +1,6 @@
 ---
 name: change-explainer
-description: explain-changes フローの説明担当。差分を読み、固定形式の説明本文をファイルに書いて返す。ソースは変更しない。
+description: explain-changes フローの説明担当。差分を読み、読む順の表にした説明本文をファイルに書いて返す。ソースは変更しない。
 tools: Read, Grep, Glob, Bash, Write
 ---
 
