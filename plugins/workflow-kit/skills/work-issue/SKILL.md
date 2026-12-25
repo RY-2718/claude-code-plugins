@@ -45,7 +45,6 @@ description: 作業対象を1つ選び、プラン → 実装 → 自己点検 �
 | ドキュメント慣習 | README・`docs/` 配下などを探し、既存ファイルから形式（ADR・design doc・inline docs 等）と粒度（何を・どこまで書いているか）を読み取る |
 | コミット規約     | `git log` 直近10件からメッセージの形式と `Co-Authored-By` の有無を読み取る |
 | 品質ゲートの候補 | マニフェスト（`package.json` の scripts、`Makefile`、`Justfile` など）      |
-| review-mark      | `.claude/workflow-kit/config/review-mark.md` があるか。あれば、ユーザーは読んだ変更をステージして印を付けている |
 
 **存在しないものを推測で補わない。**
 ドキュメントを書く慣習が読み取れなければ、ドキュメントを扱う段を丸ごと飛ばす。

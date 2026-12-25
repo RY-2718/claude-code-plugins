@@ -44,15 +44,13 @@ description: 未コミットの変更を「どの既存 commit に fixup する�
 - 積み上げブランチがあれば、現在のブランチがその列のどこにいるかを確かめる。下にあるブランチを起点（`<base>`）にする。列の一番下なら既定ブランチを起点にする
 - 振り分け先の候補は `git log --format='%h %s' <base>..HEAD` の commit
 - **remote に出ている commit を確かめる**。`git log --format=%h <base>..HEAD --not --remotes` に出てくるものだけが未 push で、それ以外は push 済みとして扱う。remote-tracking ref は最後に fetch した時点のものなので、そのことを表の下に1行添える
-- index に既に入っている変更があれば、それを振り分けに含めるかユーザーに聞く。review-mark が有効なリポジトリでは聞かない（次の節で決まる）
+- index に既に入っている変更があれば、それを振り分けに含めるかユーザーに聞く
 
 ### 2. ユーザーが読んでいない変更を除く
 
 **ユーザーがまだ読んでいない変更は、既定で振り分けない**。
 
-リポジトリに `.claude/workflow-kit/config/review-mark.md` があれば、review-mark の運用が有効である。ユーザーは読んだ変更をステージしているので、**ステージ済みの変更だけを振り分け、未ステージの変更はすべて読んでいないものとして扱う**。会話の文脈から推測しない。振り分けの表も `git diff --cached` から作る。
-
-review-mark が有効でなければ、この会話の中で自分が書いた変更のうち、差分をユーザーに見せていないもの、見せたが返事をもらっていないものが当たる。
+この会話の中で自分が書いた変更のうち、差分をユーザーに見せていないもの、見せたが返事をもらっていないものが当たる。
 
 会話の文脈から判断がつかない（この skill が会話の最初に呼ばれた、など）場合は、変更のあるファイルを並べて、どれを読み終えたかを聞く。
 
@@ -94,25 +92,15 @@ git branch backup/fixup/<branch>/<YYYYmmdd-HHMMSS> <branch>
 
 1つのファイルの hunk が別々の行き先に分かれることがあるので、`git add -p`（対話）は使わない。行き先ごとにパッチを作って index に適用する。
 
-review-mark が有効なときは、ステージ済みの変更がユーザーの「読んだ」印でもある。行き先ごとに入れ直すために index を空にするので、先に印を控える。
-
-1. `git diff --cached --binary > <一時ディレクトリ>/staged.patch` で、ステージ済みの変更をリポジトリの外に保存する
-2. `git diff --name-only --diff-filter=A > <一時ディレクトリ>/ita.txt` で、`git add -N` で登録されている新しいファイル（intent-to-add）を控える。review-mark の hook が、Claude の作った新しいファイルをこの形で登録している
-3. `git reset -q` で index だけを HEAD に戻す。作業ツリーは変えない。intent-to-add の登録もここで外れ、そのファイルは追跡外に戻る
-4. 下の手順のパッチは、`git diff` ではなく保存した `staged.patch` から作る
-5. 途中で失敗して止まるときは、まだ commit していない分を `git apply --cached` で index に戻し、印が消えていないことを確かめてから報告する
-
-intent-to-add の登録は、全部の行き先を終えた後（途中で止まるときはその時点）で戻す。`ita.txt` のファイルのうち、まだ追跡外のものを `git add -N` で登録し直す。戻さないと新しいファイルが `git diff` に出なくなり、ユーザーが読み落とすうえ、下の「`git diff` に残っているのが対象外の hunk だけ」の確認もすり抜ける。
-
 各行き先について、次を行う。
 
-1. `git diff -- <file>`（review-mark が有効なら `staged.patch`）の出力から、その行き先に入る hunk だけを残したパッチを、リポジトリの外の一時ディレクトリに書く
+1. `git diff -- <file>` の出力から、その行き先に入る hunk だけを残したパッチを、リポジトリの外の一時ディレクトリに書く
 2. `git apply --cached --recount <patch>` で index に適用する。追跡外の新しいファイルは `git add <file>` で足す
 3. `git diff --cached --stat` が表のその行き先の分と一致することを確かめる
 4. fixup なら `git commit --fixup=<hash>`、新しい commit なら承認されたメッセージで `git commit`
 5. 次の行き先に進む
 
-全部終えたら、review-mark が有効なら intent-to-add の登録を戻してから、`git diff` に残っているのが「対象外」の hunk だけであることを確かめる。
+全部終えたら、`git diff` に残っているのが「対象外」の hunk だけであることを確かめる。
 
 ### 6〜7. autosquash と下流ブランチの rebase（指示があるときだけ）
 

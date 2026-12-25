@@ -47,7 +47,6 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 | `/workflow-kit:triage-comments` | 受けたレビューコメントを実コードと照らし合わせて仕分け、返信文案を出す |
 | `/workflow-kit:task-status`     | 作業の状態ファイル（`status.md`）を今の状態に書き直し、次のセッションに渡す1行を出す |
 | `/workflow-kit:archive`         | マージ済みの作業を片付ける。残す設定なら記録（`record.md`）を書いて archive 先に移し、残さない設定なら作業ディレクトリごと消す |
-| `/workflow-kit:review-mark`     | 読んだ変更をステージする運用を支える。前のターンの差分を見せ、差分ツールで開くコマンドを出す |
 | `/workflow-kit:setup`           | 設定ファイルを作る / 更新する                          |
 
 同名の skill が他に無ければ `/setup` のように名前空間を省いても呼べるが、
@@ -75,7 +74,7 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 ユーザーが見送った指摘は出力先の見送り台帳（既定は `review-skipped.md`）に記録され、次の回からは挙がらない。
 プロジェクト全体で指摘しない種類のものは、config の `## 指摘しない前提` に書く。
 
-`fixup`、`triage-comments`、`task-status`、`archive`、`review-mark` の5つもこの系列から外れている。
+`fixup`、`triage-comments`、`task-status`、`archive` の4つもこの系列から外れている。
 git の操作と作業の区切りを扱う skill で、いずれ別の plugin に分ける可能性がある。
 
 #### 作業ディレクトリのファイル
@@ -91,11 +90,6 @@ git の操作と作業の区切りを扱う skill で、いずれ別の plugin �
 - 説明ファイルや diff-review の結果のように差分から作り直せるものは、archive のときに消す
 
 `common.md` があるリポジトリでは、セッションの開始時（起動、再開、`/clear`、要約の後）に、今のブランチの状態ファイルを hook が Claude に渡す。
-
-`review-mark` は、読んだ変更をステージして印を付ける運用のための skill と hook である。
-リポジトリに `.claude/workflow-kit/config/review-mark.md`（空でよい）を置いたときだけ hook が動く。
-有効にすると、Claude は index を変えなくなる。まとまった指摘に対応するときは、これから変えるファイルに未ステージの変更があれば、編集を始める前に、先にステージするかを1回だけ聞いてくる。単発の指摘では聞かない。
-`fixup` も、ステージ済みの変更だけを読んだものとして扱う。
 
 `writing` はこの系列から外れている。`work-issue` 配下の skill は規律を自分で読むので、
 `writing` を呼ばない。この skill が要るのは、ワークフローの外で日本語を書く場面である。
@@ -157,7 +151,7 @@ plugins/workflow-kit/
 │   └── plugin.json           マニフェスト
 ├── DESIGN.md                 なぜその形なのかの記録（実行時には読まれない）
 ├── hooks/
-│   └── hooks.json            review-mark と task-status の hook（有効なリポジトリでだけ動く）
+│   └── hooks.json            task-status の hook（有効なリポジトリでだけ動く）
 ├── agents/
 │   ├── change-explainer.md   説明担当（親コンテキストを汚さないため隔離する）
 │   ├── critic.md             リスク軸ごとの評価担当（read-only、モデルは呼び出し側が選ぶ）
@@ -182,7 +176,6 @@ plugins/workflow-kit/
     ├── triage-comments/      受けたレビューコメントの仕分けと返信文案
     ├── task-status/          状態ファイルを書き直す（scripts/session-start.sh が開始時に状態ファイルを渡す）
     ├── archive/              マージ済みの作業の記録を書いて片付ける
-    ├── review-mark/          読んだ変更をステージする運用の支援（scripts/review-mark.sh）
     └── setup/                プロジェクトごとの設定を作る
 ```
 
