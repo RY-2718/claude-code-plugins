@@ -23,6 +23,18 @@ description: 未コミットの変更を「どの既存 commit に fixup する�
 
 承認は段ごとに取る。表の承認は fixup の承認であって、autosquash や rebase の承認を兼ねない。ただしユーザーが最初に「autosquash して下流も rebase して」のように範囲を指定していれば、その範囲は表の承認で進めてよい。
 
+### work-issue の commit 一式を扱う場合
+
+`work-issue` から、その作業の commit 一式を扱うと伝えられて呼ばれた場合は、振り分けの表、commit の作成、autosquash の承認を待たずに進める。プランの承認が commit を作ることと整えることの承認を兼ねていて、ユーザーはこの後、できた commit を読んで確かめるためである。
+
+- 条件は、書き換える commit がすべて、渡された範囲の中にあり、push されていないことである。1つでも外れたら、通常どおり承認を取る
+- 起点（`<base>`）は、渡された範囲の始まりの commit にする
+- autosquash は、呼び出し元が頼んだときだけ行う
+- 手順 2（ユーザーが読んでいない変更を除く）は飛ばす
+- 振り分けの表は、承認のためではなく、報告として見せる
+- バックアップと tree の確認は省かない。判断がつかないコンフリクトも、通常どおり聞く
+- バックアップを消してよいかは聞かず、名前だけを呼び出し元に返す。作業の終わりに `work-issue` がまとめて聞く
+
 ## Phase -1 — 設定を読み、環境を調べる
 
 `${CLAUDE_PLUGIN_ROOT}/references/environment.md` を Read し、その手順に従う。読む設定ファイルは `.claude/workflow-kit/config/fixup.md`、共通の発見からは既定ブランチを使う。
@@ -91,6 +103,8 @@ git branch backup/fixup/<branch>/<YYYYmmdd-HHMMSS> <branch>
 ### 5. fixup と新しい commit を作る
 
 1つのファイルの hunk が別々の行き先に分かれることがあるので、`git add -p`（対話）は使わない。行き先ごとにパッチを作って index に適用する。
+
+始める前に index に変更が入っていて、それも振り分けるなら、`git reset -q` で index だけを HEAD に戻す。作業ツリーは変わらず、変更はすべて `git diff` に出るようになる。
 
 各行き先について、次を行う。
 
