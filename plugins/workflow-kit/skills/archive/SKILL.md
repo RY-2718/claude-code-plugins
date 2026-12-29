@@ -28,7 +28,7 @@ description: マージ済みの作業の作業ディレクトリを片付ける�
 
 `${CLAUDE_PLUGIN_ROOT}/references/task-files.md` も Read する。
 
-`## archive 先` が無ければ、片付けを始めない。終わった作業を残すかどうかと残す先が設定に無いので判断できない、と伝え、`/setup` を促して止まる。扱いは environment.md の「設定が足りないとき」に従う。
+`## archive 先` が無ければ、片付けを始めない。終わった作業を残すかどうかと残す先が設定に無いので判断できない、と伝え、`/workflow-kit:setup` を促して止まる。扱いは environment.md の「設定が足りないとき」に従う。
 
 ## 手順
 

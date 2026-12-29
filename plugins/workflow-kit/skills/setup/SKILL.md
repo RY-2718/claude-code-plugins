@@ -204,5 +204,5 @@ tmp/
 
 ## 使い方
 
-- `/setup` — 全 skill の設定を対象にする
-- `/setup diff-review` — 指定した skill だけ
+- `/workflow-kit:setup` — 全 skill の設定を対象にする
+- `/workflow-kit:setup diff-review` — 指定した skill だけ
