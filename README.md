@@ -6,6 +6,7 @@
 | plugin         | 内容                                                                   |
 | -------------- | ---------------------------------------------------------------------- |
 | `workflow-kit` | 設計 → 実装 → レビュー → 説明を決まった手順で通すワークフロー skill 群 |
+| `orca-kit`     | Orca で複数のワーカーに作業を振り、承認されたブランチを main に入れる取りまとめ役の skill |
 
 ## 使う
 
@@ -20,6 +21,12 @@ marketplace 名を付けた `workflow-kit@ry2718-plugins` の形で指定する�
 名前だけでも通るが、同名の plugin が別の marketplace にあると解決先が変わる。
 
 更新は `claude plugin update workflow-kit`。
+
+`orca-kit` は [Orca](https://github.com/stablyai/orca) を使うリポジトリでだけ入れる。`workflow-kit` が無くても動く。
+
+```
+claude plugin install orca-kit@ry2718-plugins
+```
 
 ### プロジェクトごとの設定
 
@@ -114,6 +121,33 @@ git の操作と作業の区切りを扱う skill で、いずれ別の plugin �
 `grill-me` は答えをユーザーが持つ前提で対話的に聞き、調べれば分かることは聞かない。
 `risk-review` はその調べれば分かる側を、非対話で自分で調べて判定を出す。
 
+### orca-kit の skill
+
+| コマンド | 何をするか |
+| --- | --- |
+| `/orca-kit:coordinate` | main の worktree のチャットを取りまとめ役にする。issue ごとに worktree とワーカーを起動し、利用者が承認したブランチを main に入れて片付ける |
+
+設定が無くても始められる。既定では、ワーカーのチャットで利用者の LGTM を待ち、手元で `git merge --no-ff` し、push はしない。
+変えたいことだけを `.claude/orca-kit/config/coordinate.md` に書く。見出しの一覧と、書かないときの扱いは [SKILL.md](plugins/orca-kit/skills/coordinate/SKILL.md) の「設定を読む」にある。
+
+```markdown
+# coordinate
+
+## コミット
+
+1つの issue を1つの commit にする。レビュー後の直しは元の commit にまとめる。
+
+## マージ
+
+PR を作り、CI が通ったら squash でマージする。hotfix は手元で `git merge --no-ff` する。
+
+## マージの確認
+
+`make check` を通す。
+```
+
+リポジトリに `coordinate` という名前の skill が別にあると、どちらを読むかが決まらない。本番に出す手順などをリポジトリの skill に残すなら、別の名前にして `## 本番の手順` から指す。
+
 ## 開発する
 
 ### ローカルで試す
@@ -186,7 +220,22 @@ plugins/workflow-kit/
     └── setup/                プロジェクトごとの設定を作る
 ```
 
+### orca-kit の構成
+
+```
+plugins/orca-kit/
+├── .claude-plugin/
+│   └── plugin.json           マニフェスト
+├── DESIGN.md                 なぜその形なのかの記録（実行時には読まれない）
+└── skills/
+    └── coordinate/
+        ├── SKILL.md          取りまとめ役の手順と、設定の見出しの一覧
+        ├── worker-brief.md   ワーカーへの指示に書くこと（作業を割り振るときに読む）
+        └── production-task.md 本番を変える作業の指示に足すこと（該当するときだけ読む）
+```
+
 ### 設計上の判断
 
-`workflow-kit` がなぜその形をしているかは [plugins/workflow-kit/DESIGN.md](plugins/workflow-kit/DESIGN.md) にまとめてある。
+`workflow-kit` がなぜその形をしているかは [plugins/workflow-kit/DESIGN.md](plugins/workflow-kit/DESIGN.md) に、
+`orca-kit` については [plugins/orca-kit/DESIGN.md](plugins/orca-kit/DESIGN.md) にまとめてある。
 手を入れる前に読むと、既に検討して捨てた形を作り直さずに済む。
