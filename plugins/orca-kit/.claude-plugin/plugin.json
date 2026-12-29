@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "orca-kit",
-  "description": "Orca で複数のワーカーに作業を振り、承認されたブランチを main に入れる取りまとめ役の skill",
+  "description": "Orca で複数のワーカーに作業を振り、承認されたブランチをマージする取りまとめ役の skill",
   "author": {
     "name": "RY_2718",
     "url": "https://github.com/RY-2718"

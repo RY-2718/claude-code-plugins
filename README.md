@@ -6,7 +6,7 @@
 | plugin         | 内容                                                                   |
 | -------------- | ---------------------------------------------------------------------- |
 | `workflow-kit` | 設計 → 実装 → レビュー → 説明を決まった手順で通すワークフロー skill 群 |
-| `orca-kit`     | Orca で複数のワーカーに作業を振り、承認されたブランチを main に入れる取りまとめ役の skill |
+| `orca-kit`     | Orca で複数のワーカーに作業を振り、承認されたブランチをマージする取りまとめ役の skill |
 
 ## 使う
 
@@ -56,8 +56,8 @@ claude plugin install orca-kit@ry2718-plugins
 | `/workflow-kit:archive`         | マージ済みの作業を片付ける。残す設定なら記録（`record.md`）を書いて archive 先に移し、残さない設定なら作業ディレクトリごと消す |
 | `/workflow-kit:setup`           | 設定ファイルを作る / 更新する                          |
 
-同名の skill が他に無ければ `/setup` のように名前空間を省いても呼べるが、
-確実なのは付けた方。
+同名の skill が他に無ければ `/diff-review` のように名前空間を省いても呼べるが、
+確実なのは付けた方。`setup` は `orca-kit` にもあるので、両方を入れているなら必ず付ける。
 
 `work-issue` は他の4つを呼ぶ。単体でも使えるが、`grill-me` 以外は
 `work-issue` から呼ばれることを前提に役割分担している。
@@ -125,10 +125,12 @@ git の操作と作業の区切りを扱う skill で、いずれ別の plugin �
 
 | コマンド | 何をするか |
 | --- | --- |
-| `/orca-kit:coordinate` | main の worktree のチャットを取りまとめ役にする。issue ごとに worktree とワーカーを起動し、利用者が承認したブランチを main に入れて片付ける |
+| `/orca-kit:coordinate` | 既定ブランチの worktree のチャットを取りまとめ役にする。issue ごとに worktree とワーカーを起動し、ユーザーが承認したブランチをマージして片付ける |
+| `/orca-kit:setup` | 設定ファイルを作る / 更新する |
 
-設定が無くても始められる。既定では、ワーカーのチャットで利用者の LGTM を待ち、手元で `git merge --no-ff` し、push はしない。
-変えたいことだけを `.claude/orca-kit/config/coordinate.md` に書く。見出しの一覧と、書かないときの扱いは [SKILL.md](plugins/orca-kit/skills/coordinate/SKILL.md) の「設定を読む」にある。
+設定が無くても始められる。既定では、ワーカーのチャットでユーザーの LGTM を待ち、手元で `git merge --no-ff` し、push はしない。
+変えたいときは、プロジェクトで一度 `/orca-kit:setup` を実行する。リポジトリを調べてから、commit・レビュー・マージの進め方などを選択肢で聞き、既定と違うことだけを `.claude/orca-kit/config/coordinate.md` に書く。
+見出しの一覧と、無いときの扱いは [SKILL.md](plugins/orca-kit/skills/coordinate/SKILL.md) の「設定ファイルを読む」にある。`workflow-kit` と共通の項目は、見出しの名前も調べ方も同じにしている。
 
 ```markdown
 # coordinate
@@ -141,7 +143,7 @@ git の操作と作業の区切りを扱う skill で、いずれ別の plugin �
 
 PR を作り、CI が通ったら squash でマージする。hotfix は手元で `git merge --no-ff` する。
 
-## マージの確認
+## 品質ゲート
 
 `make check` を通す。
 ```
@@ -228,10 +230,11 @@ plugins/orca-kit/
 │   └── plugin.json           マニフェスト
 ├── DESIGN.md                 なぜその形なのかの記録（実行時には読まれない）
 └── skills/
-    └── coordinate/
-        ├── SKILL.md          取りまとめ役の手順と、設定の見出しの一覧
-        ├── worker-brief.md   ワーカーへの指示に書くこと（作業を割り振るときに読む）
-        └── production-task.md 本番を変える作業の指示に足すこと（該当するときだけ読む）
+    ├── coordinate/
+    │   ├── SKILL.md          取りまとめ役の手順と、設定の見出しの一覧
+    │   ├── worker-brief.md   ワーカーへの指示に書くこと（作業を割り振るときに読む）
+    │   └── production-task.md 本番を変える作業の指示に足すこと（該当するときだけ読む）
+    └── setup/                プロジェクトの設定を作る
 ```
 
 ### 設計上の判断
