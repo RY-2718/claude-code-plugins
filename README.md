@@ -129,6 +129,7 @@ git の操作と作業の区切りを扱う skill で、いずれ別の plugin �
 | `/orca-kit:setup` | 設定ファイルを作る / 更新する |
 
 設定が無くても始められる。既定では、ワーカーのチャットでユーザーの LGTM を待ち、手元で `git merge --no-ff` し、push はしない。
+取りまとめのチャットには、処理したことが1行ずつ出る。どの worktree が確認を待っているかは Orca の一覧で分かり、全体の状況は、取りまとめのチャットで聞くとその場で調べ直して答える。
 変えたいときは、プロジェクトで一度 `/orca-kit:setup` を実行する。リポジトリを調べてから、commit・レビュー・マージの進め方などを選択肢で聞き、既定と違うことだけを `.claude/orca-kit/config/coordinate.md` に書く。
 見出しの一覧と、無いときの扱いは [SKILL.md](plugins/orca-kit/skills/coordinate/SKILL.md) の「設定ファイルを読む」にある。`workflow-kit` と共通の項目は、見出しの名前も調べ方も同じにしている。
 
